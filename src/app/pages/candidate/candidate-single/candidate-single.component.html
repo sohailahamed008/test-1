@@ -1,0 +1,342 @@
+
+<!-- ============================================================
+     HERO / BANNER
+     ============================================================ -->
+<section class="hero-banner">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400&h=320&fit=crop" alt="Office" />
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="container hero-card">
+    <div class="profile-left">
+      <div class="profile-avatar">
+        <span>{{ initials }}</span>
+      </div>
+      <div class="profile-meta">
+        <span class="open-badge">
+          <span class="badge-dot"></span>
+          Open to {{ candidate.professional_snapshot.work_preference }} Roles
+        </span>
+        <h1 class="profile-name">{{ candidate.personal_information.full_name }}</h1>
+        <p class="profile-title">
+          {{ candidate.personal_information.professional_title }}
+          <span class="separator">·</span>
+          Currently at {{ candidate.professional_snapshot.current_company }}
+        </p>
+        <div class="profile-meta-row">
+          <span class="meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {{ candidate.personal_information.primary_location }}
+          </span>
+          <span class="meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            {{ candidate.professional_snapshot.experience_level }} exp
+          </span>
+          <span class="meta-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            English, Hindi
+          </span>
+        </div>
+        <div class="tag-row">
+          <span class="tag" *ngFor="let role of candidate.professional_snapshot.target_roles">{{ role }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-right">
+      <button class="btn-hero-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Request Intro
+      </button>
+      <button class="btn-hero-outline" (click)="downloadCV()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CV
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB BAR (sticky)
+     ============================================================ -->
+<div class="tab-bar container">
+  <button [class.tab-active]="activeTab === 'about'" (click)="setTab('about')">About</button>
+  <button [class.tab-active]="activeTab === 'experience'" (click)="setTab('experience')">Experience</button>
+  <button [class.tab-active]="activeTab === 'skills'" (click)="setTab('skills')">Skills</button>
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main class="main-content container">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-col">
+
+    <!-- ABOUT -->
+    <section class="card" *ngIf="activeTab === 'about'" [@fadeIn]>
+      <div class="card-header">
+        <h2>About {{ candidate.personal_information.full_name.split(' ')[0] }}</h2>
+        <span class="card-sub">Blending code with clean architecture</span>
+      </div>
+      <p class="about-text">{{ candidate.personal_information.about_me }}</p>
+
+      <div class="stats-grid">
+        <div class="stat-card" *ngFor="let stat of candidate.stats">
+          <div class="stat-value">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+          <div class="stat-sub">{{ stat.sub }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="card" [class.hidden-tab]="activeTab === 'skills'">
+      <div class="card-header">
+        <h2>Experience</h2>
+        <span class="card-sub">Roles &amp; impact</span>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item" *ngFor="let exp of candidate.experience; let last = last">
+          <div class="timeline-dot"></div>
+          <div class="timeline-line" *ngIf="!last"></div>
+          <div class="timeline-content">
+            <div class="exp-header">
+              <div>
+                <h3 class="exp-title">{{ exp.job_title }}</h3>
+                <div class="exp-meta">
+                  <span class="exp-company">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                    {{ exp.company_name }}
+                  </span>
+                  <span class="exp-loc">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    {{ exp.location }}
+                  </span>
+                </div>
+                <div class="exp-dates">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  {{ formatDate(exp.start_date) }} – {{ formatDate(exp.end_date) }}
+                  <span class="exp-duration">· {{ getDuration(exp.start_date, exp.end_date) }}</span>
+                </div>
+              </div>
+              <span class="exp-badge" [class.current]="!exp.end_date">
+                {{ exp.end_date ? 'Past' : 'Current' }}
+              </span>
+            </div>
+            <p class="exp-desc">{{ exp.job_description }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="card" [class.hidden-tab]="activeTab === 'experience'">
+      <div class="card-header">
+        <h2>Skills &amp; Tools</h2>
+        <span class="card-sub">Technical proficiency</span>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-pill" *ngFor="let skill of candidate.skills">
+          <span class="skill-name">{{ skill.skill_name }}</span>
+          <span class="skill-dur">{{ skill.skill_duration }}y</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="card" *ngIf="activeTab === 'about' || activeTab === 'experience'">
+      <div class="card-header">
+        <h2>Education</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item" *ngFor="let edu of candidate.education; let last = last">
+          <div class="timeline-dot edu-dot"></div>
+          <div class="timeline-line" *ngIf="!last"></div>
+          <div class="timeline-content">
+            <h3 class="exp-title">{{ edu.degree_level }} – {{ edu.field_of_study }}</h3>
+            <div class="exp-meta">
+              <span class="exp-company">{{ edu.institution_name }}</span>
+              <span class="exp-loc">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {{ edu.institution_location }}
+              </span>
+            </div>
+            <div class="exp-dates">Graduated {{ edu.passing_year }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /left-col -->
+
+  <!-- RIGHT COLUMN (SIDEBAR) -->
+  <aside class="right-col">
+
+    <!-- CONTACT INFO -->
+    <div class="card">
+      <h3 class="sidebar-title">Contact Information</h3>
+      <ul class="contact-list">
+        <li>
+          <div class="contact-icon phone-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l.81-.81a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16a2 2 0 0 0 .27.92z"/></svg>
+          </div>
+          <div>
+            <div class="contact-label">Phone</div>
+            <div class="contact-value">+91 {{ candidate.personal_information.phone_number }}</div>
+          </div>
+        </li>
+        <li>
+          <div class="contact-icon email-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-value">{{ candidate.personal_information.user_email }}</div>
+          </div>
+        </li>
+        <li>
+          <div class="contact-icon loc-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-value">{{ candidate.personal_information.primary_location }}, India</div>
+          </div>
+        </li>
+        <li>
+          <div class="contact-icon web-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div class="contact-label">Website</div>
+            <a [href]="candidate.personal_information.website_url" class="contact-value link" target="_blank">venky.dev</a>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Social Links -->
+      <div class="social-row">
+        <a [href]="candidate.social_links.linkedin_url" target="_blank" class="social-btn linkedin" title="LinkedIn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a [href]="candidate.social_links.github_url" target="_blank" class="social-btn github" title="GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </a>
+        <a [href]="candidate.personal_information.portfolio_url" target="_blank" class="social-btn portfolio" title="Portfolio">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- CANDIDATE DETAILS -->
+    <div class="card">
+      <h3 class="sidebar-title">Candidate Details</h3>
+      <ul class="details-list">
+        <li>
+          <span class="detail-icon verified">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span class="detail-label">Verified</span>
+          <span class="detail-value verified-text">Yes</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <span class="detail-label">Ready to Hire</span>
+          <span class="detail-value">Yes</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </span>
+          <span class="detail-label">Experience</span>
+          <span class="detail-value">{{ candidate.professional_snapshot.experience_level }}</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </span>
+          <span class="detail-label">Current Company</span>
+          <span class="detail-value">{{ candidate.professional_snapshot.current_company }}</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </span>
+          <span class="detail-label">Notice Period</span>
+          <span class="detail-value">{{ candidate.professional_snapshot.notice_period }}</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <span class="detail-label">Location</span>
+          <span class="detail-value">{{ candidate.personal_information.primary_location }}, India</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
+          <span class="detail-label">Expected Salary</span>
+          <span class="detail-value">{{ formatSalary(candidate.professional_snapshot.salary_expectation) }}</span>
+        </li>
+        <li>
+          <span class="detail-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span class="detail-label">Employment Type</span>
+          <span class="detail-value">{{ candidate.professional_snapshot.desired_employment }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- AVAILABILITY -->
+    <div class="card availability-card">
+      <h3 class="sidebar-title">Availability</h3>
+      <p class="avail-text">
+        Open to {{ candidate.professional_snapshot.desired_employment }} roles in
+        {{ candidate.personal_information.preferred_locations.join(', ') }} and
+        {{ candidate.personal_information.primary_location }}.
+      </p>
+      <div class="avail-tags">
+        <span class="avail-tag" *ngFor="let tag of availabilityTags">{{ tag }}</span>
+      </div>
+    </div>
+
+    <!-- TOOLBOX -->
+    <div class="card">
+      <h3 class="sidebar-title">Toolbox</h3>
+      <div class="toolbox-pills">
+        <span class="tool-pill" *ngFor="let skill of candidate.skills">{{ skill.skill_name }}</span>
+      </div>
+    </div>
+
+    <!-- CONTACT FORM -->
+    <div class="card contact-form-card">
+      <h3 class="sidebar-title">Contact {{ candidate.personal_information.full_name.split(' ')[0] }}</h3>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" [(ngModel)]="contactForm.name" placeholder="e.g. Jane Recruiter" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label>Work Email</label>
+        <input type="email" [(ngModel)]="contactForm.email" placeholder="jane@company.com" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea [(ngModel)]="contactForm.message" placeholder="Tell Venky about the opportunity..." class="form-input form-textarea" rows="4"></textarea>
+      </div>
+      <button class="btn-send" (click)="sendMessage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Send Message
+      </button>
+    </div>
+
+  </aside><!-- /right-col -->
+
+</main>
+

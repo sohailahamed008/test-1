@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 type NavItem = {
   label: string;
@@ -88,10 +89,38 @@ type NavItem = {
           </nav>
 
           <!-- Actions -->
-          <div class="hidden lg:flex items-center gap-3">
-            <a routerLink="/login" class="px-6 py-2.5 text-sm font-bold text-cyan-600 border-2 border-cyan-500 rounded-full hover:bg-cyan-600 hover:text-white transition-all duration-200">Sign in</a>
-            <a routerLink="/signup" class="px-6 py-2.5 text-sm font-bold text-white bg-green-500 hover:bg-green-600 rounded-full transition-all duration-200 shadow-md">Register</a>
-          </div>
+          <ng-container *ngIf="!isLoggedIn()">
+            <div class="hidden lg:flex items-center gap-3">
+              <a routerLink="/login" class="px-6 py-2.5 text-sm font-bold text-cyan-600 border-2 border-cyan-500 rounded-full hover:bg-cyan-600 hover:text-white transition-all duration-200">Sign in</a>
+              <a routerLink="/signup" class="px-6 py-2.5 text-sm font-bold text-white bg-green-500 hover:bg-green-600 rounded-full transition-all duration-200 shadow-md">Register</a>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="isLoggedIn()">
+            <div class="hidden lg:flex items-center gap-3">
+              <ng-container *ngIf="userRole() === 'candidate'">
+                <a routerLink="/candidate/dashboard" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-cyan-600">Dashboard</a>
+                <a routerLink="/candidate/applications" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-cyan-600">Applications</a>
+                <a routerLink="/candidate/edit-profile" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-cyan-600">Edit Profile</a>
+              </ng-container>
+              <ng-container *ngIf="userRole() === 'employer'">
+                <a routerLink="/post-job" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-cyan-600">Post Job</a>
+                <a routerLink="/employer-list" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-cyan-600">My Jobs</a>
+                <a routerLink="/employer-single" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-cyan-600">Dashboard</a>
+              </ng-container>
+              <div class="relative group">
+                <button (click)="toggleUserMenu()" class="px-4 py-2 text-sm font-medium text-cyan-600 hover:bg-cyan-50 rounded-lg flex items-center gap-1">
+                  {{ userName() }}
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div *ngIf="userMenuOpen()" class="absolute right-0 top-full pt-2 min-w-[160px] bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
+                  <button (click)="logout()" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Logout</button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
 
           <!-- Mobile btn -->
           <button (click)="menuOpen.set(!menuOpen())" class="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100">
@@ -144,17 +173,79 @@ type NavItem = {
           </ng-container>
         </div>
         <div class="pt-3 flex gap-3 border-t border-gray-100">
-          <a routerLink="/login" class="flex-1 text-center py-2.5 text-sm font-bold text-cyan-600 border-2 border-cyan-500 rounded-full">Sign in</a>
-          <a routerLink="/signup" class="flex-1 text-center py-2.5 text-sm font-bold text-white bg-green-500 rounded-full">Register</a>
+          <ng-container *ngIf="!isLoggedIn()">
+            <a routerLink="/login" class="flex-1 text-center py-2.5 text-sm font-bold text-cyan-600 border-2 border-cyan-500 rounded-full">Sign in</a>
+            <a routerLink="/signup" class="flex-1 text-center py-2.5 text-sm font-bold text-white bg-green-500 rounded-full">Register</a>
+          </ng-container>
+          <ng-container *ngIf="isLoggedIn()">
+            <ng-container *ngIf="userRole() === 'candidate'">
+              <a routerLink="/candidate/dashboard" (click)="menuOpen.set(false)" class="flex-1 text-center py-2.5 text-sm font-medium text-gray-600">Dashboard</a>
+              <a routerLink="/candidate/applications" (click)="menuOpen.set(false)" class="flex-1 text-center py-2.5 text-sm font-medium text-gray-600">Applications</a>
+            </ng-container>
+            <ng-container *ngIf="userRole() === 'employer'">
+              <a routerLink="/post-job" (click)="menuOpen.set(false)" class="flex-1 text-center py-2.5 text-sm font-medium text-gray-600">Post Job</a>
+              <a routerLink="/employer-list" (click)="menuOpen.set(false)" class="flex-1 text-center py-2.5 text-sm font-medium text-gray-600">My Jobs</a>
+            </ng-container>
+            <button (click)="logout()" class="flex-1 text-center py-2.5 text-sm font-bold text-red-600 border-2 border-red-500 rounded-full">Logout</button>
+          </ng-container>
         </div>
       </div>
     </header>
   `,
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   menuOpen = signal(false);
   openDropdownIndex = signal<number>(-1);
   mobileOpenMenus = signal<string[]>([]);
+  userMenuOpen = signal(false);
+  isLoggedIn = signal(false);
+  userRole = signal<string | null>(null);
+  userName = signal<string>('');
+
+  constructor(private router: Router) {
+    this.checkAuth();
+    
+    // Re-check auth on navigation
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.checkAuth();
+    });
+  }
+
+  ngOnInit(): void {}
+
+  checkAuth(): void {
+    // Small delay to ensure localStorage is ready
+    setTimeout(() => {
+      const token = localStorage.getItem('token');
+      const userStr = localStorage.getItem('user');
+      console.log('Navbar checkAuth - token:', !!token, 'userStr:', userStr);
+      if (token && userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          this.isLoggedIn.set(true);
+          this.userRole.set(user.user_type || user.userType || null);
+          this.userName.set(user.first_name || user.firstName || user.name || 'User');
+        } catch {
+          this.isLoggedIn.set(false);
+          this.userRole.set(null);
+        }
+      } else {
+        this.isLoggedIn.set(false);
+        this.userRole.set(null);
+      }
+    }, 100);
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    this.isLoggedIn.set(false);
+    this.userRole.set(null);
+    this.userName.set('');
+    this.router.navigate(['/']);
+  }
 
   toggleDropdown(index: number): void {
     if (this.openDropdownIndex() === index) {
@@ -177,6 +268,10 @@ export class NavbarComponent {
     }
   }
 
+  toggleUserMenu(): void {
+    this.userMenuOpen.set(!this.userMenuOpen());
+  }
+
   navItems: NavItem[] = [
     { label: 'Home', route: '/' },
     {
@@ -191,34 +286,34 @@ export class NavbarComponent {
       label: 'Employer',
       route: '/post-job',
       dropdown: [
-        { label: 'Employer List', href: '#' },
+        { label: 'Employer List', route: '/employer-list' },
         { label: 'Employer Grid', href: '#' },
-        { label: 'Employer Single', route: '/company/1' },
+        { label: 'Employer Single', route: '/employer-single' },
         { label: 'Employer Dashboard', href: '#' },
         { label: 'Post Job', route: '/post-job' },
         { label: 'Job Single', route: '/job-single' },
       ],
     },
-    {
+{
       label: 'Candidate',
       route: '/candidate/dashboard',
       dropdown: [
         { label: 'Candidate List', href: '#' },
         { label: 'Candidate Grid View', href: '#' },
-        { label: 'Candidate Single', href: '#' },
+        { label: 'Candidate Single', route: '/candidate-single' },
         { label: 'Candidate Dashboard', route: '/candidate/dashboard' },
         { label: 'Edit Profile', route: '/candidate/edit-profile' },
         { label: 'Build Resume', route: '/candidate/build-resume' },
-        { label: 'Download CV', route: '/candidate/build-resume' },
-        { label: 'View Public Profile', route: '/candidate/build-resume' },
-        { label: 'My Job Applications', route: '/candidate/build-resume' },
-        { label: 'My Favourite Jobs', route: '/candidate/build-resume' },
+        { label: 'Download CV', route: '/candidate/download-cv' },
+        { label: 'View Public Profile', route: '/candidate/public-profile' },
+        { label: 'My Job Applications', route: '/candidate/applications' },
+        { label: 'My Favourite Jobs', route: '/candidate/favourites' },
         { label: 'Job Alerts', route: '/candidate/build-resume' },
-        { label: 'Manage Resume', route: '/candidate/build-resume' },
-        { label: 'My Messages', route: '/candidate/build-resume' },
-        { label: 'My Followings', route: '/candidate/build-resume' },
-        { label: 'Packages', route: '/candidate/build-resume' },
-        { label: 'Payment History', route: '/candidate/build-resume' },
+        { label: 'Manage Resume', route: '/candidate/manage-resume' },
+        { label: 'My Messages', route: '/candidate/messages' },
+        { label: 'My Followings', route: '/candidate/followings' },
+        { label: 'Packages', route: '/candidate/packages' },
+        { label: 'Payment History', route: '/candidate/payments' },
       ],
     },
     { label: 'Contact Us', href: '#footer' },

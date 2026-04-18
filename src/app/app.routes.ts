@@ -6,6 +6,7 @@ import { JobsListComponent } from './pages/jobs/jobs-list/jobs-list.component';
 import { SignupComponent } from './pages/auth/signup/signup.component';
 import { PostJobComponent } from './pages/employer/post-job/post-job.component';
 import { EmployerSingleComponent } from './pages/employer/employer-single/employer-single.component';
+import { CandidateSingleComponent } from './pages/candidate/candidate-single/candidate-single.component';
 import { CandidateEditProfileComponent } from './pages/candidate/edit-profile/candidate-edit-profile.component';
 import { CandidateBuildResumeComponent } from './pages/candidate/build-resume/candidate-build-resume.component';
 import { CandidateDashboardComponent } from './pages/candidate/dashboard/candidate-dashboard.component';
@@ -36,7 +37,8 @@ export const appRoutes: Routes = [
   { path: 'candidate/messages', component: CandidateBuildResumeComponent },
   { path: 'candidate/followings', component: CandidateBuildResumeComponent },
   { path: 'candidate/packages', component: CandidateBuildResumeComponent },
-  { path: 'candidate/payments', component: CandidateBuildResumeComponent },
+   { path: 'candidate/payments', component: CandidateBuildResumeComponent },
+   { path: 'candidate-single', component: CandidateSingleComponent },
 
-  { path: '**', redirectTo: '' },
+   { path: '**', redirectTo: '' },
 ];
